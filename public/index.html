@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fênix Higienização</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #2b2b2b; color: #fff; }
+header { background: linear-gradient(135deg, #1a1a1a, #2b2b2b); padding: 25px; text-align: center; border-bottom: 3px solid #ff6600; }
+header h1 { font-size: 2.2em; color: #ff6600; }
+header p { color: #ccc; }
+.container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+.cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 15px; margin-bottom: 30px; }
+.card { background: #1e1e1e; border-left: 4px solid #ff6600; padding: 20px; border-radius: 10px; }
+.card h3 { color: #aaa; font-size: 0.85em; text-transform: uppercase; margin-bottom: 8px; }
+.card p { font-size: 1.8em; font-weight: bold; color: #ff6600; }
+.form-box { background: #1e1e1e; padding: 25px; border-radius: 12px; margin-bottom: 30px; }
+.form-box h2 { color: #ff6600; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+input, select { width: 100%; padding: 10px; background: #2b2b2b; border: 1px solid #444; border-radius: 8px; color: #fff; font-size: 0.95em; }
+input:focus, select:focus { border-color: #ff6600; outline: none; }
+input::placeholder { color: #777; }
+.btn-salvar { background: linear-gradient(135deg, #ff6600, #ff9900); color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-size: 1em; font-weight: bold; margin-top: 15px; }
+.tabela-box { background: #1e1e1e; border-radius: 12px; overflow: hidden; }
+.tabela-box h2 { color: #ff6600; padding: 20px; border-bottom: 1px solid #333; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #ff6600; color: white; padding: 12px 15px; text-align: left; }
+td { padding: 12px 15px; border-bottom: 1px solid #2b2b2b; color: #ddd; }
+tr:hover td { background: #252525; }
+.pago { color: #00cc66; font-weight: bold; }
+.pendente { color: #ff4444; font-weight: bold; }
+.btn-del { background: #cc0000; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+.servico-badge { background: #ff660022; color: #ff9900; padding: 3px 8px; border-radius: 4px; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<header>
+<h1>🔥 FÊNIX HIGIENIZAÇÃO</h1>
+<p>Sistema de Gestão • Limpeza & Higienização Profissional</p>
+</header>
+<div class="container">
+<div class="cards">
+<div class="card"><h3>👥 Total Clientes</h3><p id="totalClientes">0</p></div>
+<div class="card"><h3>💰 Faturamento</h3><p id="totalFaturamento">R$ 0</p></div>
+<div class="card"><h3>⏳ Pendentes</h3><p id="totalPendente">0</p></div>
+<div class="card"><h3>📅 Hoje</h3><p id="totalHoje">0</p></div>
+</div>
+<div class="form-box">
+<h2>➕ Cadastrar Novo Cliente</h2>
+<div class="form-grid">
+<input id="nome" placeholder="Nome do Cliente" />
+<input id="telefone" placeholder="Telefone (ex: 5511999999999)" />
+<input id="endereco" placeholder="Endereço completo" />
+<select id="servico">
+<option value="">Tipo de Serviço</option>
+<option value="Higienização de Sofá">🛋️ Higienização de Sofá</option>
+<option value="Higienização de Colchão">🛏️ Higienização de Colchão</option>
+<option value="Higienização de Cadeira">🪑 Higienização de Cadeira</option>
+<option value="Higienização de Tapete">🟫 Higienização de Tapete</option>
+<option value="Higienização de Automóvel">🚗 Higienização de Automóvel</option>
+<option value="Limpeza Geral">🧹 Limpeza Geral</option>
+</select>
+<input id="data_servico" type="date" />
+<input id="valor" placeholder="Valor (ex: 150.00)" type="number" />
+<select id="status_pagamento">
+<option value="pendente">⏳ Pendente</option>
+<option value="pago">✅ Pago</option>
+</select>
+<input id="observacoes" placeholder="Observações" />
+</div>
+<button class="btn-salvar" onclick="salvarCliente()">💾 Salvar Cliente</button>
+</div>
+<div class="tabela-box">
+<h2>📋 Clientes Cadastrados</h2>
+<table>
+<thead><tr><th>Nome</th><th>Telefone</th><th>Serviço</th><th>Data</th><th>Valor</th><th>Pagamento</th><th>Ação</th></tr></thead>
+<tbody id="tabelaClientes"></tbody>
+</table>
+</div>
+</div>
+<script>
+async function carregarClientes() {
+const res = await fetch('/clientes');
+const clientes = await res.json();
+const tbody = document.getElementById('tabelaClientes');
+tbody.innerHTML = '';
+let total = 0, pendentes = 0, hoje = 0;
+const dataHoje = new Date().toISOString().split('T')[0];
+clientes.forEach(c => {
+total += parseFloat(c.valor) || 0;
+if (c.status_pagamento === 'pendente') pendentes++;
+if (c.data_servico === dataHoje) hoje++;
+tbody.innerHTML += `<tr><td><strong>${c.nome}</strong></td><td>${c.telefone}</td><td><span class="servico-badge">${c.servico}</span></td><td>${c.data_servico}</td><td><strong>R$ ${parseFloat(c.valor||0).toFixed(2)}</strong></td><td class="${c.status_pagamento}">${c.status_pagamento==='pago'?'✅ Pago':'⏳ Pendente'}</td><td><button class="btn-del" onclick="deletar(${c.id})">🗑️</button></td></tr>`;
+});
+document.getElementById('totalClientes').textContent = clientes.length;
+document.getElementById('totalFaturamento').textContent = 'R$ '+total.toFixed(2);
+document.getElementById('totalPendente').textContent = pendentes;
+document.getElementById('totalHoje').textContent = hoje;
+}
+async function salvarCliente() {
+const cliente = { nome: document.getElementById('nome').value, telefone: document.getElementById('telefone').value, endereco: document.getElementById('endereco').value, servico: document.getElementById('servico').value, data_servico: document.getElementById('data_servico').value, valor: document.getElementById('valor').value, status_pagamento: document.getElementById('status_pagamento').value, observacoes: document.getElementById('observacoes').value };
+await fetch('/clientes', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(cliente) });
+carregarClientes();
+}
+async function deletar(id) {
+if(confirm('Excluir cliente?')) { await fetch('/clientes/'+id,{method:'DELETE'}); carregarClientes(); }
+}
+carregarClientes();
+</script>
+</body>
+</html>

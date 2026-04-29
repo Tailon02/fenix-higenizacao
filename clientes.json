@@ -1,0 +1,36 @@
+[
+  {
+    "id": 1776504915066,
+    "nome": "mirian ",
+    "telefone": "5575988678394",
+    "endereco": "rua salustiano francisco veiga 170",
+    "servico": "Higienização de Sofá",
+    "data_servico": "2026-04-19",
+    "valor": "250",
+    "status_pagamento": "pendente",
+    "observacoes": ""
+  },
+  {
+    "id": 1776509433430,
+    "nome": "Sim",
+    "telefone": "557588678394",
+    "endereco": "Calma vida eu tou no mercado",
+    "servico": "Higienização de Sofá",
+    "data_servico": "2026-04-26",
+    "valor": 0,
+    "status_pagamento": "pendente",
+    "observacoes": "Agendado pelo WhatsApp"
+  },
+  {
+    "id": 1776515143087,
+    "nome": "Mirian",
+    "telefone": "557588678394",
+    "endereco": "Rua salustiano Francisco Veiga 170",
+    "servico": "Colchão",
+    "data": "26/04/2026",
+    "horario": "7:30",
+    "pagamento": "pendente",
+    "status": "aguardando pagamento",
+    "comprovante": null
+  }
+]
